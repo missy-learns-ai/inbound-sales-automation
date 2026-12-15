@@ -20,12 +20,11 @@ These repetitive activities can create operational inefficiencies, inconsistent 
 
 ## Proposed Solution
 
-<img width="1799" height="874" alt="image" src="https://github.com/user-attachments/assets/71f13f4e-0481-44dd-adbd-79acfe767944" />
-
 An automated inbound sales workflow that connects meeting bookings with CRM management, AI-assisted company research, rule-based ICP scoring and pre-meeting intelligence. The objective is to reduce manual operational work while enabling sales teams to focus on higher-value activities and prospect conversations.
 
 ## Solution Architecture
 
+<img width="2172" height="724" alt="Inbound Meeting Workflow Infographic" src="https://github.com/user-attachments/assets/6149d7f8-239a-447b-9650-ce4dfc56a2dd" />
 
 The solution follows an Input → Process → Output model:
 - **Input:** An inbound discovery call booking.
