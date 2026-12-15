@@ -24,7 +24,7 @@ An automated inbound sales workflow that connects meeting bookings with CRM mana
 
 ## Solution Architecture
 
-![Inbound Sales Intelligence](assets/inbound-sales-architecture.png)
+![Inbound Sales Intelligence](<img width="1799" height="874" alt="Inbound Sales Intelligence Workflow" src="https://github.com/user-attachments/assets/6468ed7b-1de7-40e4-83e5-f2310e3b567c" />)
 
 The solution follows an Input → Process → Output model:
 - **Input:** An inbound discovery call booking.
