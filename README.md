@@ -170,12 +170,6 @@ These are proposed evaluation metrics rather than measured production results.
 Import the following file into n8n: `workflows/booking-intake-calendar-to-hubspot.json`
 The workflow export has been sanitized for public sharing.
 
-<img width="926" height="291" alt="image" src="https://github.com/user-attachments/assets/283adfe0-95bf-452e-82df-f19950fca7b9" />
-
-<img width="1099" height="496" alt="image" src="https://github.com/user-attachments/assets/a353d7b4-19d9-4e47-851f-871c6e3c5f70" />
-
-<img width="877" height="646" alt="image" src="https://github.com/user-attachments/assets/d6b0e262-9da9-4fd1-8c93-493bddc517fe" />
-
 ### Required Credentials
 
 After importing the workflow, reconnect these credentials:
