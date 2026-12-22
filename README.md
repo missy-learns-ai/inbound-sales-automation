@@ -1,156 +1,69 @@
-# AI-Powered Calendly to HubSpot Lead Intake with Enrichment and ICP Scoring
+# Inbound Sales Intelligence
 
-**Sales Operations | Revenue Automation | AI Enrichment | CRM Integration**
+A Calendly booking arrives in Gmail. This n8n workflow updates the HubSpot contact, logs the meeting and prepares a discovery briefing for sales. For business emails, it checks the company domain, reuses recent research when available and calculates a company-level fit score.
 
-## Project Overview
-
-An end-to-end inbound sales automation workflow designed to transform discovery call bookings into structured, qualified and actionable sales opportunities.
-Built using n8n, the workflow integrates Calendly, Gmail, HubSpot, Google Sheets and AI-powered company research to streamline lead intake, qualification and meeting preparation.
+[Workflow JSON](workflows/booking-intake-calendar-to-hubspot.json) · [Canvas guide](#canvas-guide) · [Setup](#technical-documentation) · [Test scenarios](#test-scenarios)
 
 ## Workflow at a glance
 
-A booking can reach the sales team without a new AI search. A valid company cache entry skips research, while a personal address skips company scoring altogether.
+The diagram summarizes six milestones. A business booking with a valid cache entry skips the AI research step.
 
 ```mermaid
 flowchart TD
-    A["1 · Screen the Calendly email and validate the booking"] --> B["2 · Check for duplicates and approved retries"]
-    B --> C["3 · Update the HubSpot contact and log the meeting"]
-    C -->|Business email| D{"Valid company cache?"}
-    C -->|Personal email| P["Log for follow-up and alert sales"]
-    D -->|No| E["4 · Research the company and verify its identity"]
-    D -->|Yes| F["5 · Score company fit and update HubSpot"]
-    E -->|Verified| F
-    E -->|Insufficient evidence| R["Request manual review"]
-    F --> G["6 · Email the discovery briefing and record completion"]
-    classDef main fill:#12314b,color:#fff,stroke:#12314b
-    classDef decision fill:#e0f2fe,color:#0c4a6e,stroke:#0284c7
+    A["1 · Screen and validate the booking"] --> B["2 · Check duplicates and approved retries"]
+    A -->|Invalid booking details| R["Manual review"]
+    B -->|New or approved| C["3 · Update the contact and log the meeting"]
+    C -->|Personal email| P["Log for follow-up and notify sales"]
+    C -->|Business email| D{"Valid research cache?"}
+    D -->|No| E["4 · Research and verify the company"]
+    E -->|Insufficient evidence| R
+    E -->|Verified| F["5 · Score fit and enrich the company"]
+    D -->|Yes| F
+    F --> G["6 · Send the briefing and record completion"]
+    classDef core fill:#12314b,color:#fff,stroke:#12314b
     classDef review fill:#fff7ed,color:#92400e,stroke:#d97706
     classDef success fill:#dcfce7,color:#14532d,stroke:#16a34a
-    class A,B,C,E,F main
-    class D decision
+    class A,B,C,E,F core
     class P,R review
     class G success
 ```
 
-[Open the importable n8n workflow](workflows/booking-intake-calendar-to-hubspot.json) · [Setup instructions](#technical-documentation)
+Messages that fail sender screening stop before parsing. Existing bookings stop unless a retry is approved.
 
-## Business Context
+## Canvas guide
 
-This project was inspired by an industry conversation around inbound sales operations and lead qualification. When a prospect books a discovery call through a company website, the sales team often needs to manually:
-- Create or update CRM records.
-- Research the prospect's company.
-- Assess alignment with the Ideal Customer Profile (ICP).
-- Prioritize inbound opportunities.
-- Prepare relevant context before the discovery call.
+The [n8n export](workflows/booking-intake-calendar-to-hubspot.json) contains **48 functional nodes and 15 sticky notes**. Start with the overview, follow the 13 numbered sections and use the security note to review deployment considerations.
 
-These repetitive activities can create operational inefficiencies, inconsistent qualification and incomplete CRM data.
-
-## Proposed Solution
-
-An automated inbound sales workflow that connects meeting bookings with CRM management, AI-assisted company research, rule-based ICP scoring and pre-meeting intelligence. The objective is to reduce manual operational work while enabling sales teams to focus on higher-value activities and prospect conversations.
-
-## Solution Architecture
-
-<img width="2172" height="724" alt="Inbound Meeting Workflow Infographic" src="https://github.com/user-attachments/assets/6149d7f8-239a-447b-9650-ce4dfc56a2dd" />
-
-The solution follows an Input → Process → Output model:
-- **Input:** An inbound discovery call booking.
-- **Process:** Data validation, CRM integration,
-  company enrichment and lead qualification.
-- **Output:** An updated CRM contact, ICP assessment
-  and actionable pre-meeting briefing.
-
-## Expected Business Value
-
-| Business Area | Expected Outcome |
+| Canvas notes | What to inspect |
 |---|---|
-| Operational efficiency | Reduced manual data entry and company research |
-| CRM data quality | More structured and consistent contact records |
-| Lead qualification | Standardized ICP scoring and prioritization |
-| Sales productivity | Better preparation before discovery calls |
-| Cost efficiency | Reduced redundant AI research through company-level caching |
-| Exception management | Manual review of incomplete or unqualified data |
+| 01–02 · Intake and retries | Gmail sender checks, Paris time conversion, Calendly event UUID and Gmail message ID fallback |
+| 03–04 · Contact and personal email | Contact upsert, meeting note and the personal address follow-up path |
+| 05–08 · Research and verification | Google Sheets cache, OpenAI research, separate SerpAPI evidence check and versioned cache writes |
+| 09–10 · Qualification | Deterministic JavaScript scoring, company property updates and HubSpot associations |
+| 11–12 · Sales handoff | Discovery questions and qualification gaps for sales, or a review alert when evidence is insufficient |
+| 13 · Monitoring | Booking outcome, duration, cache usage and execution tracking |
 
-## Technology Stack
+### Why separate bookings from companies?
 
-| Tool | Purpose |
-|---|---|
-| n8n | Workflow orchestration and automation |
-| Calendly | Inbound meeting booking |
-| Gmail | Booking notifications and sales briefings |
-| HubSpot | CRM management and ICP score storage |
-| Google Sheets | Company enrichment cache and review tracking |
-| LLM | AI-assisted company research |
-| SerpAPI | Public web research |
-| JavaScript | Data transformation, validation and scoring |
+Two people at the same company can book separate meetings. Each booking needs its own contact context and meeting note. Both can reuse one company research snapshot. The registry tracks booking identity, while the cache uses the business domain and expires after 30 days.
 
-## Workflow Implementation
+### How the score works
 
-The workflow is organized into five functional stages.
+The research agent receives the business domain as its only dynamic booking input. A separate search checks company identity. Fresh research must pass the mandatory checks and reach **80/100 research quality** before scoring. The **ICP score** measures fit against the following configurable sales criteria.
 
-### 1. Inbound Lead Intake
-
-- Capture Calendly booking notifications through Gmail.
-- Extract and structure prospect and meeting information.
-- Validate required booking fields.
-- Route incomplete bookings to manual review.
-
-### 2. CRM Integration
-
-- Create or update HubSpot contacts using email as the unique identifier.
-- Record inbound lead source and meeting information.
-- Support associated booking notes when available.
-
-### 3. AI-Powered Company Enrichment
-
-- Identify company domains from business email addresses.
-- Check existing company profiles in Google Sheets.
-- Reuse cached enrichment data when available.
-- Research new companies using an AI agent and web search.
-- Normalize research results into a structured format.
-- Store enrichment results for future reuse.
-
-Personal-email bookings are designed to bypass company enrichment and enter a separate review process.
-
-### 4. ICP Scoring and Lead Qualification (Configurable)
-
-The workflow applies a deterministic, rule-based scoring model to assess company fit against a sample B2B Ideal Customer Profile.
-
-| Qualification Signal | Maximum Points |
+| Criterion | Maximum points |
 |---|---:|
 | Company size | 25 |
 | Industry alignment | 25 |
-| Enterprise sales motion | 25 |
-| Geographic alignment | 10 |
-| Funding and growth signals | 15 |
+| Direct enterprise sales | 25 |
+| Target geography | 10 |
+| Funding stage | 15 |
 | **Total** | **100** |
 
-Leads are classified into three ICP tiers:
+High fit starts at 70, medium at 40 and low covers 0–39. Unverified headcount and enterprise sales earn zero points. The briefing highlights missing information so a rep can qualify it during discovery.
 
-| ICP Score | Fit Tier |
-|---|---|
-| 70–100 | High |
-| 40–69 | Medium |
-| 0–39 | Low |
-
-The calculated score is written back to HubSpot. The scoring rationale is included in the meeting briefing to support transparent qualification. The scoring criteria are illustrative and can be adapted to different business models, target markets and sales strategies.
-
-### 5. Sales Meeting Intelligence
-
-The workflow generates a structured pre-meeting briefing containing:
-
-- Prospect and meeting details.
-- Company profile and industry.
-- Company size, geography and funding information.
-- ICP score and qualification tier.
-- Scoring rationale.
-- Meeting preparation checklist.
-
-The briefing is designed to provide the sales team with relevant context before the discovery call.
-
-## n8n Workflow
-
-### Workflow Screenshots
+<details>
+<summary>Earlier workflow screenshots</summary>
 
 <img width="926" alt="Inbound booking workflow"
 src="https://github.com/user-attachments/assets/283adfe0-95bf-452e-82df-f19950fca7b9" />
@@ -161,34 +74,7 @@ src="https://github.com/user-attachments/assets/a353d7b4-19d9-4e47-851f-871c6e3c
 <img width="877" alt="Workflow details"
 src="https://github.com/user-attachments/assets/d6b0e262-9da9-4fd1-8c93-493bddc517fe" />
 
-## Design and Reliability Considerations
-
-The workflow incorporates several design decisions to support operational reliability and maintainability.
-
-| Design Decision | Rationale |
-|---|---|
-| Company-domain caching | Avoid repeated company research |
-| Sequential processing | Reduce API rate-limit pressure |
-| Structured AI output | Maintain consistent downstream data |
-| Email-based CRM upsert | Reduce duplicate contact creation |
-| Rule-based ICP scoring | Ensure transparent qualification logic |
-| Manual review paths | Support human oversight of exceptions |
-| Personal-email handling | Avoid unreliable company identification |
-
-## Success Metrics
-
-The following KPIs could be used to evaluate the workflow in a live sales environment:
-
-- Average lead processing time.
-- Manual research time per inbound booking.
-- CRM data completeness.
-- Company enrichment success rate.
-- Cache hit rate.
-- Cost per enriched lead.
-- Percentage of bookings requiring manual review.
-- Discovery-to-qualified-opportunity conversion rate.
-
-These are proposed evaluation metrics rather than measured production results.
+</details>
 
 ## Technical Documentation
 
@@ -227,7 +113,7 @@ Create a Data Table named `booking_registry`. Use the following columns in addit
 
 For the personal booking log, map `logged_at`, `booking_event_id`, `hubspot_contact_id`, `meeting_start`, `enrichment_status`, `skip_reason`, `review_status` and `reported_in_digest`. Remove any unused mappings after selecting the tab.
 
-## Google Sheets Cache
+### Google Sheets Cache
 
 Use `company_domain` as the dedupe key.
 Recommended columns:
@@ -261,7 +147,7 @@ Array-like values such as `technologies` and `source_urls` are saved as readable
 
 Create a numeric **company** property named `icp_score`. The contact holds booking details and enrichment status.
 
-Confirm that the required booking-related contact properties are also available.
+Check the contact properties for booking event ID, meeting start, booking notes, email type, qualification status and enrichment status. Match dropdown values to the internal options in your HubSpot account.
 Update the relevant HTTP Request nodes if your HubSpot property names differ.
 
 
@@ -277,15 +163,24 @@ Update the relevant HTTP Request nodes if your HubSpot property names differ.
 8. Verify ICP scoring and meeting briefing delivery.
 9. Test exception-handling paths before activation.
 
-## Future Improvements
+## Test scenarios
 
-- Configurable ICP scoring criteria.
-- Scheduled refresh for stale cache entries.
-- Centralized error monitoring and retry mechanisms.
-- Sales performance and automation reporting.
-- Automated lead routing based on ICP fit.
-- Integration with downstream sales follow-up workflows.
+Use synthetic bookings and a test mailbox. These are expected outcomes for a configured import.
 
-## Privacy and Data Security
+| Scenario | Expected outcome |
+|---|---|
+| New business booking with sufficient evidence | Contact, note, company score and sales briefing |
+| Different booking at the same domain within 30 days | Reuse a valid snapshot and keep the new booking details |
+| Replayed event without retry approval | Stop before creating another note or briefing |
+| Personal email address | Log for follow-up and skip research and scoring |
+| Company identity cannot be verified | Send a review alert and skip scoring |
+| Cache lookup fails | Attempt fresh research |
 
-The repository is intended to contain sanitized workflow configuration only. Live credentials, API keys, OAuth tokens, private customer information and production execution data should not be committed to the repository.
+## Privacy and operational limits
+
+The public export is inactive. It excludes credentials, pinned Gmail content, live recipients and account-specific resource IDs. Keep connected exports and execution data out of Git.
+
+- Sender screening cannot establish that an invitee owns the submitted address.
+- Restrict access to the registry and spreadsheets. Review execution retention before using real booking data.
+- The separate error workflow is outside this export. Check existing notes and notifications before approving a retry. Partial failures can cause duplicate writes.
+- The registry can support reporting on processing time, cache hits and review rates. No measured performance claims are made here.
