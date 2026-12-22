@@ -172,37 +172,6 @@
     },
     {
       "parameters": {
-        "content": "## Proposed Workflow Design\n\nThis workflow automates Calendly booking intake into HubSpot and prepares the meeting owner with useful context before the call.\n\nThe workflow first parses and validates the Calendly booking email. Valid bookings create or update the HubSpot contact and optionally add booking notes to the CRM.\n\nBusiness-email leads continue into company enrichment. The workflow checks a Google Sheets cache first to avoid duplicate research. If no cache exists, an AI Agent uses web search and structured output parsing to collect company information, then saves the result back to the cache.\n\nPersonal or private email bookings skip company enrichment. These bookings are logged in Google Sheets and trigger a lightweight notification so they can be reviewed manually if needed.\n\nSuccessful enrichment is used to calculate an ICP score, which is saved back to HubSpot. The workflow then sends a meeting briefing by Gmail. Invalid bookings or failed enrichment cases are routed to manual review without breaking the rest of the workflow.",
-        "width": 688,
-        "color": 5
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "position": [
-        -1088,
-        -1872
-      ],
-      "typeVersion": 1,
-      "id": "a477a38c-fbce-4ad8-a3ea-6397a10af729",
-      "name": "Sticky Note6"
-    },
-    {
-      "parameters": {
-        "content": "## Workflow Documentation\n\n1. The workflow starts when Gmail receives a Calendly booking notification.\n\n2. The booking email is parsed to extract structured details, including prospect name, email address, lifecycle stage, lead source, booking event ID, meeting start time, company domain, and booking notes.\n\n3. The workflow checks whether the booking is a valid prospect booking.\n\n4. If the booking is invalid, incomplete, or unusual, it is routed to manual review and does not continue into the automated CRM and enrichment path.\n\n5. If the booking is valid, the workflow creates or updates the HubSpot contact using the prospect email address.\n\n6. The workflow prepares booking-note data for HubSpot.\n\n7. If booking notes are present, the workflow creates a HubSpot note associated with the contact. If no notes are present, this step is skipped.\n\n8. The workflow checks whether the prospect used a business email address.\n\n9. If the prospect used a personal or private email address, company enrichment is skipped. The booking is logged in Google Sheets and a notification email is sent for manual awareness.\n\n10. If the prospect used a business email address, the workflow processes the booking through the enrichment path one company at a time to reduce rate-limit risk.\n\n11. The workflow checks the Google Sheets enrichment cache using the company domain.\n\n12. If cached enrichment exists, the workflow reuses the cached company profile.\n\n13. If no cached enrichment exists, the workflow waits briefly, then uses an AI Agent with a chat model, SerpAPI web search, and a structured output parser to research the company.\n\n14. The AI enrichment result is normalized into the workflow’s standard company-enrichment format.\n\n15. Newly researched enrichment data is saved back to the Google Sheets cache so future bookings from the same company can reuse it.\n\n16. The workflow checks whether enrichment was successful.\n\n17. If enrichment fails or no reliable company data is found, the booking is routed to manual review and the workflow continues processing the next company.\n\n18. If enrichment succeeds, the workflow calculates the prospect’s ICP score using company signals such as industry, employee count, geography, enterprise sales motion, funding stage, technologies, and confidence.\n\n19. The calculated ICP score is saved back to the HubSpot contact.\n\n20. The workflow builds a meeting briefing using the contact, booking details, enrichment results, source URLs, and ICP score.\n\n21. The meeting briefing is sent by Gmail so the meeting owner has useful context before speaking with the prospect.\n\n22. After each business-email booking is processed, the loop moves to the next booking until all items are complete.",
-        "height": 848,
-        "width": 756,
-        "color": 5
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "position": [
-        -1088,
-        -1664
-      ],
-      "typeVersion": 1,
-      "id": "9a940af4-b702-4037-beb4-5a1c735939aa",
-      "name": "Sticky Note7"
-    },
-    {
-      "parameters": {
         "model": {
           "__rl": true,
           "value": "gpt-4.1-mini",
@@ -2458,6 +2427,233 @@
       ],
       "id": "3fc12fba-83c9-4fbe-9e61-362a12176b4e",
       "name": "Passes Calendly Sender Checks?"
+    },
+    {
+      "parameters": {
+        "content": "# Inbound Sales Intelligence Automation\n\nTransforms inbound Calendly bookings into enriched HubSpot\nrecords and actionable sales discovery briefings.\n\nThe workflow combines deterministic business rules,\nAI-assisted company research and human review.\n\n### Key capabilities\n\n- Automated booking extraction and validation\n- Duplicate prevention and controlled retries\n- Contact and company-level CRM enrichment\n- Evidence-based company research\n- Configurable ICP scoring\n- Personalised sales meeting preparation\n- Operational tracking and exception handling",
+        "height": 496,
+        "width": 640,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1440,
+        -1472
+      ],
+      "typeVersion": 1,
+      "id": "78a090f2-4741-439a-88e0-f0cd6027aa60",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## 01 · Booking Intake & Validation\n\nReceives Calendly notifications through Gmail and extracts\nstructured booking information.\n\n- Screens sender authentication results\n- Validates prospect details and meeting information\n- Extracts company domains and booking identifiers\n- Converts meeting timestamps to Europe/Paris\n- Preserves multiline booking notes\n\nInvalid bookings are routed for manual review before CRM\nprocessing begins. Messages that fail sender screening\nare excluded from automatic processing.",
+        "height": 656,
+        "width": 1072
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1408,
+        -368
+      ],
+      "typeVersion": 1,
+      "id": "6b659e72-7094-477d-b5d2-5052a260f723",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## 02 · Deduplication & Retry Management\n\nPrevents repeated processing of the same booking.\n\nUses the Calendly event UUID as the primary deduplication\nkey, with the Gmail message ID as a fallback.\n\nChecks both the current execution and the persistent\nbooking registry.\n\nPreviously processed bookings are skipped unless an\nauthorised retry has been explicitly approved.",
+        "height": 992,
+        "width": 864
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -320,
+        -704
+      ],
+      "typeVersion": 1,
+      "id": "df938315-0afe-46f4-afd0-9767117fc60b",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## 03 · HubSpot Contact Management\n\nCreates or updates the prospect's HubSpot contact\nusing their email address.\n\n- Records booking details\n- Initialises qualification status for new contacts\n- Preserves existing qualification decisions\n- Creates a meeting preparation note\n- Validates contact and booking identifiers\n\nContact information and company-level qualification\nare managed separately.",
+        "height": 784,
+        "width": 1120
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        560,
+        -624
+      ],
+      "typeVersion": 1,
+      "id": "fa2468fe-d074-4575-9f4f-3f2fa16ee1d2",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## 04 · Personal Email Handling\n\nSeparates personal email bookings from business domain enrichment.\n\nPersonal email providers cannot reliably establish company identity.\n\nThese bookings are registered for manual follow-up, without triggering company research or ICP scoring.\n\nOnly selected operational metadata is passed to the private booking tracking sheet.",
+        "height": 384,
+        "width": 1024
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1936,
+        112
+      ],
+      "typeVersion": 1,
+      "id": "09496de3-9a31-4215-b434-3369679f0aee",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "## 05 · Company Enrichment Cache\n\nReuses validated company research across multiple\nbookings from the same business domain.\n\nCached records must satisfy:\n\n- Matching company domain\n- Supported schema and enrichment versions\n- Successful research quality checks\n- Independent verification evidence\n- Cache age below 30 days\n\nExpired, invalid or unavailable cache entries trigger\nfresh company research.\n\nThis reduces repeated API calls and processing costs.",
+        "height": 416,
+        "width": 992
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1792,
+        -1216
+      ],
+      "typeVersion": 1,
+      "id": "9d246c60-3f65-4d2c-956a-eecedb7f71d6",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "## 06 · AI-Assisted Company Research\n\nResearches companies using OpenAI and SerpAPI.\n\nThe research agent receives the business domain as\nits only dynamic booking input.\n\nIt collects publicly available company information,\nincluding industry, location, employee size, business\nmodel and funding stage.\n\nGuardrails include:\n\n- Structured output schema\n- Prompt injection defence instructions\n- Restricted research objectives\n- Maximum agent iterations\n- Missing information returned as null\n\nThe AI agent has no direct CRM write access and\ndoes not calculate ICP scores.",
+        "height": 1056,
+        "width": 448
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2832,
+        -1152
+      ],
+      "typeVersion": 1,
+      "id": "2b727fd4-94d1-4792-87cb-bfb941f10b21",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "## 07 · Independent Research Verification\n\nValidates AI-generated company information before\nallowing automated qualification.\n\nA separate search request checks company identity\nagainst the supplied domain.\n\nValidation includes:\n\n- Domain and website consistency\n- Official source evidence\n- Company name verification\n- Research confidence\n- URL and output validation\n- Attribute-level evidence checks\n\nResearch must satisfy mandatory checks and achieve\na minimum quality score of 80/100.\n\nUnverified research is routed for human review.",
+        "height": 592,
+        "width": 608
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        3296,
+        -1456
+      ],
+      "typeVersion": 1,
+      "id": "44d2d280-c558-4444-b090-92a7b5b137ca",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "content": "## 08 · Enrichment Cache Persistence\n\nStores validated company research in Google Sheets\nusing the company domain as the lookup key.\n\nA versioned JSON snapshot preserves structured\ncompany attributes and verification metadata.\n\nProspect-specific booking information is excluded\nfrom the enrichment snapshot.\n\nCache write failures are tracked separately and\nallow validated research to continue through the\nqualification process.",
+        "height": 416,
+        "width": 400
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        3904,
+        -1520
+      ],
+      "typeVersion": 1,
+      "id": "17dcff7c-9dfd-4b9f-93ae-530b2b4cd1d1",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "content": "## 09 · Ideal Customer Profile Scoring\n\nApplies deterministic business rules to calculate company fit on a 100-point scale.\n\n### Scoring criteria\n\n- Company size · 25 points\n- Industry alignment · 25 points\n- Enterprise customers · 25 points\n- Target geography · 10 points\n- Funding stage · 15 points\n\n### Qualification tiers\n\n- High · 70–100\n- Medium · 40–69\n- Low · 0–39\n\nUnverified employee and enterprise information receives no points.\n\nIncomplete qualification data is flagged for further discovery.",
+        "height": 512,
+        "width": 368
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        4320,
+        -1568
+      ],
+      "typeVersion": 1,
+      "id": "49c90ac3-943b-4633-9e3b-6ce6b60dd339",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {
+        "content": "## 10 · HubSpot Company Enrichment\n\nSearches HubSpot using the validated company domain.\n\n- Creates a company when no match exists\n- Enriches missing company properties\n- Standardises industry classifications\n- Stores ICP scores at company level\n- Associates contacts and booking notes\n- Updates contact enrichment status\n\nExisting populated company properties are preserved\nwhere applicable.\n\nAmbiguous company matches stop automatic updates.",
+        "height": 384,
+        "width": 976
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        4704,
+        -1424
+      ],
+      "typeVersion": 1,
+      "id": "d79fed9a-6f63-4136-83f4-a9cf6f533b59",
+      "name": "Sticky Note10"
+    },
+    {
+      "parameters": {
+        "content": "## 11 · Sales Intelligence Briefing\n\nTransforms booking information, company research\nand qualification results into a personalised\npre-meeting briefing.\n\nThe sales team receives:\n\n- Prospect and meeting details\n- Original booking notes\n- Company profile\n- ICP score and scoring rationale\n- Qualification gaps\n- Suggested conversation opener\n- Recommended discovery questions\n- Direct HubSpot contact link\n\nDynamic content is HTML-escaped and clickable\ndestinations are validated before sending.",
+        "height": 480,
+        "width": 496
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        5696,
+        -1504
+      ],
+      "typeVersion": 1,
+      "id": "f875e913-c177-43c7-b9d4-b53e56c34aa5",
+      "name": "Sticky Note11"
+    },
+    {
+      "parameters": {
+        "content": "## 12 · Human-in-the-Loop Review\n\nHandles unsuccessful company research and\ninsufficient verification evidence.\n\n- Prevents automated ICP scoring\n- Updates HubSpot enrichment status\n- Generates controlled failure explanations\n- Notifies the sales team\n- Provides manual qualification guidance\n\nResearch uncertainty is explicitly communicated\nto prevent unsupported qualification decisions.",
+        "height": 320,
+        "width": 624
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        3984,
+        -320
+      ],
+      "typeVersion": 1,
+      "id": "3f671a8b-d386-4ed4-adbc-d189ccef8a38",
+      "name": "Sticky Note12"
+    },
+    {
+      "parameters": {
+        "content": "## 13 · Operational Monitoring\n\nUpdates the persistent booking registry with\nprocessing outcomes and execution metadata.\n\nTracks:\n\n- Processing status\n- Execution ID\n- HubSpot contact ID\n- Processing duration\n- Booking outcome\n- ICP score and tier\n- Cache usage and write status\n\nSupports operational reporting, troubleshooting\nand controlled recovery.\n\nBusiness bookings return to the processing loop\nuntil all available items have been handled.",
+        "height": 496,
+        "width": 544
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        6416,
+        -816
+      ],
+      "typeVersion": 1,
+      "id": "26beafea-769a-40db-8bf2-ebfdb7c67a6a",
+      "name": "Sticky Note13"
+    },
+    {
+      "parameters": {
+        "content": "## Security & Data Privacy\n\nThe workflow incorporates multiple layers of\ndefensive validation.\n\n- Gmail sender authentication screening\n- Input validation and length restrictions\n- AI prompt injection defence instructions\n- Independent research verification\n- Structured AI output validation\n- HTML escaping\n- Spreadsheet formula protection\n- Personal data minimisation\n- Controlled retry approval\n- n8n-managed credentials\n\nProduction deployments should additionally configure\ncredential permissions, execution retention,\nmonitoring and API usage budgets.",
+        "height": 464,
+        "width": 640,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1440,
+        -960
+      ],
+      "typeVersion": 1,
+      "id": "c16b6dd6-652c-4b31-8bc0-32c259de013b",
+      "name": "Sticky Note14"
     }
   ],
   "pinData": {},
