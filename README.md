@@ -7,6 +7,33 @@
 An end-to-end inbound sales automation workflow designed to transform discovery call bookings into structured, qualified and actionable sales opportunities.
 Built using n8n, the workflow integrates Calendly, Gmail, HubSpot, Google Sheets and AI-powered company research to streamline lead intake, qualification and meeting preparation.
 
+## Workflow at a glance
+
+A booking can reach the sales team without a new AI search. A valid company cache entry skips research, while a personal address skips company scoring altogether.
+
+```mermaid
+flowchart TD
+    A["1 · Screen the Calendly email and validate the booking"] --> B["2 · Check for duplicates and approved retries"]
+    B --> C["3 · Update the HubSpot contact and log the meeting"]
+    C -->|Business email| D{"Valid company cache?"}
+    C -->|Personal email| P["Log for follow-up and alert sales"]
+    D -->|No| E["4 · Research the company and verify its identity"]
+    D -->|Yes| F["5 · Score company fit and update HubSpot"]
+    E -->|Verified| F
+    E -->|Insufficient evidence| R["Request manual review"]
+    F --> G["6 · Email the discovery briefing and record completion"]
+    classDef main fill:#12314b,color:#fff,stroke:#12314b
+    classDef decision fill:#e0f2fe,color:#0c4a6e,stroke:#0284c7
+    classDef review fill:#fff7ed,color:#92400e,stroke:#d97706
+    classDef success fill:#dcfce7,color:#14532d,stroke:#16a34a
+    class A,B,C,E,F main
+    class D decision
+    class P,R review
+    class G success
+```
+
+[Open the importable n8n workflow](workflows/booking-intake-calendar-to-hubspot.json) · [Setup instructions](#technical-documentation)
+
 ## Business Context
 
 This project was inspired by an industry conversation around inbound sales operations and lead qualification. When a prospect books a discovery call through a company website, the sales team often needs to manually:
@@ -172,42 +199,33 @@ The workflow export has been sanitized for public sharing.
 
 ### Required Credentials
 
-After importing the workflow, reconnect these credentials:
- ```text
-{{GMAIL_CREDENTIAL_ID}}
-{{HUBSPOT_CREDENTIAL_ID}}
-{{OPENAI_CREDENTIAL_ID}}
-{{SERPAPI_CREDENTIAL_ID}}
-{{GOOGLE_SHEETS_CREDENTIAL_ID}}
-```
+Import the inactive workflow and select your own Gmail, HubSpot, Google Sheets, OpenAI and SerpAPI credentials in n8n. The independent verification request uses a separate HTTP Query Auth credential for SerpAPI. Keep secret values in the credential manager.
 
 ### Configuration
 
-Before activating the workflow:
+| Setting | Where to configure it |
+|---|---|
+| `sales@example.invalid` | Choose an internal test recipient in all four Gmail send nodes. |
+| `YOUR_HUBSPOT_PORTAL_ID` | Set the portal ID in both HTML templates and check the regional HubSpot host. |
+| `YOUR_SPREADSHEET_ID` | Select the spreadsheet in all three Google Sheets nodes. |
+| `YOUR_CACHE_TAB_ID` | Select the same company research tab for lookup and save. |
+| `YOUR_PRIVATE_BOOKINGS_TAB_ID` | Select the personal booking log. Keep only the eight mappings listed below. |
+| `YOUR_BOOKING_REGISTRY_ID` | Select the same n8n Data Table in all six registry nodes. |
 
-- Replace workflow-specific placeholders.
-- Configure Calendly notification filters.
-- Configure meeting briefing recipients.
-- Connect the Google Sheets enrichment cache.
-- Configure the personal-email review tracking sheet.
-- Confirm the HubSpot ICP score property.
+Set your display timezone if it differs from Europe/Paris. Connect your own central error workflow before live use. The export excludes the original error workflow reference, instance identifiers and pinned email.
 
+### Booking registry
 
-## Required Placeholders
+Create a Data Table named `booking_registry`. Use the following columns in addition to the system-managed fields.
 
-Replace these placeholders inside n8n after importing:
+| Type | Columns |
+|---|---|
+| string | `deduplication_key`, `calendly_event_id`, `gmail_message_id`, `deduplication_source`, `processing_status`, `execution_id`, `hubspot_contact_id`, `error_message`, `failed_node`, `booking_outcome`, `company_domain`, `icp_tier`, `cache_write_status` |
+| dateTime | `started_at`, `completed_at`, `last_failed_at`, `last_retry_at` |
+| number | `icp_score`, `processing_duration_seconds` |
+| boolean | `cache_hit` |
 
-```text
-{{WORKFLOW_ID}}
-{{WORKFLOW_VERSION_ID}}
-{{N8N_INSTANCE_ID}}
-{{CALENDLY_NOTIFICATION_EMAIL}}
-{{MEETING_BRIEFING_RECIPIENT_EMAIL}}
-{{GOOGLE_SHEETS_DOCUMENT_ID}}
-{{GOOGLE_SHEETS_SHEET_ID}}
-{{SEND_EMAIL_VIA_GMAIL_WEBHOOK_ID}}
-```
-Some placeholders are only used in pinned/sample data and do not need to be replaced for production execution.
+For the personal booking log, map `logged_at`, `booking_event_id`, `hubspot_contact_id`, `meeting_start`, `enrichment_status`, `skip_reason`, `review_status` and `reported_in_digest`. Remove any unused mappings after selecting the tab.
 
 ## Google Sheets Cache
 
@@ -234,13 +252,14 @@ confidence
 enrichment_source
 enrichment_error
 last_enriched_at
+enrichment_snapshot
 ```
 Array-like values such as `technologies` and `source_urls` are saved as readable text in Google Sheets.
 
 
 ### HubSpot Configuration
 
-Create or configure a contact property with the following internal name: `icp_score`
+Create a numeric **company** property named `icp_score`. The contact holds booking details and enrichment status.
 
 Confirm that the required booking-related contact properties are also available.
 Update the relevant HTTP Request nodes if your HubSpot property names differ.
@@ -261,7 +280,7 @@ Update the relevant HTTP Request nodes if your HubSpot property names differ.
 ## Future Improvements
 
 - Configurable ICP scoring criteria.
-- Cache expiration and automated data refresh.
+- Scheduled refresh for stale cache entries.
 - Centralized error monitoring and retry mechanisms.
 - Sales performance and automation reporting.
 - Automated lead routing based on ICP fit.
