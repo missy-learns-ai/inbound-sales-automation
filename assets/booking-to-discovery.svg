@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="814" viewBox="0 0 1120 814" role="img" aria-labelledby="title desc"><title id="title">From booking to discovery</title><desc id="desc">After screening and recording a booking, personal addresses go to follow-up. For business addresses, a valid cache or verified research supports scoring. Unverified companies go to review.</desc><g font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="1120" height="814" rx="0" fill="#f1f5f9"/>
+<rect x="0" y="0" width="1120" height="128" rx="0" fill="#102b42"/>
+<text x="40" y="39" font-size="15" fill="#93c5fd" font-weight="700">SALES OPERATIONS     /     INBOUND QUALIFICATION</text>
+<text x="40" y="92" font-size="40" fill="white" font-weight="700">From booking to discovery</text>
+<rect x="40" y="158" width="490" height="108" rx="14" fill="white"/>
+<rect x="58" y="177" width="44" height="44" rx="22" fill="#dbeafe"/>
+<text x="70" y="206" font-size="18" fill="#1d4ed8" font-weight="700">01</text>
+<text x="118" y="206" font-size="25" fill="#102b42" font-weight="700">Check the booking</text>
+<text x="61" y="244" font-size="19" fill="#324960" font-weight="400">Screen the sender and meeting details.</text>
+<rect x="590" y="158" width="490" height="108" rx="14" fill="white"/>
+<rect x="608" y="177" width="44" height="44" rx="22" fill="#dbeafe"/>
+<text x="620" y="206" font-size="18" fill="#1d4ed8" font-weight="700">02</text>
+<text x="668" y="206" font-size="25" fill="#102b42" font-weight="700">Update HubSpot</text>
+<text x="611" y="244" font-size="19" fill="#324960" font-weight="400">Check for duplicates, then log the meeting.</text>
+<path d="M532 212H583m-9 -9 9 9 -9 9" fill="none" stroke="#8ca1b6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M834 266V298H203V475 M560 298V322" fill="none" stroke="#8ca1b6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="397" y="322" width="683" height="106" rx="14" fill="#102b42"/>
+<text x="423" y="363" font-size="24" fill="white" font-weight="700">Business email</text>
+<text x="423" y="398" font-size="19" fill="#dbeafe" font-weight="400">Reuse valid research or verify the company domain.</text>
+<text x="39" y="354" font-size="21" fill="#102b42" font-weight="700">Personal email</text>
+<text x="39" y="385" font-size="18" fill="#324960" font-weight="400">Skip scoring</text>
+<path d="M738 428V450H560V475 M738 450H917V475" fill="none" stroke="#8ca1b6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M195 467l8 8 8 -8" fill="none" stroke="#8ca1b6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="40" y="482" width="326" height="257" rx="14" fill="white"/>
+<rect x="60" y="501" width="286" height="34" rx="8" fill="#dbeafe"/>
+<text x="73" y="524" font-size="15" fill="#1d4ed8" font-weight="700">PERSONAL EMAIL</text>
+<text x="62" y="575" font-size="25" fill="#102b42" font-weight="700">Follow up</text>
+<text x="62" y="610" font-size="19" fill="#324960" font-weight="400">Log the booking separately.</text>
+<text x="62" y="637" font-size="19" fill="#324960" font-weight="400">Ask which company the</text>
+<text x="62" y="664" font-size="19" fill="#324960" font-weight="400">prospect represents.</text>
+<text x="62" y="713" font-size="17" fill="#1d4ed8" font-weight="700">Sales rep</text>
+<path d="M552 467l8 8 8 -8" fill="none" stroke="#8ca1b6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="397" y="482" width="326" height="257" rx="14" fill="white"/>
+<rect x="417" y="501" width="286" height="34" rx="8" fill="#fef3c7"/>
+<text x="430" y="524" font-size="15" fill="#92400e" font-weight="700">UNVERIFIED COMPANY</text>
+<text x="419" y="575" font-size="25" fill="#102b42" font-weight="700">Request review</text>
+<text x="419" y="610" font-size="19" fill="#324960" font-weight="400">Explain the evidence gap.</text>
+<text x="419" y="637" font-size="19" fill="#324960" font-weight="400">Confirm the company before</text>
+<text x="419" y="664" font-size="19" fill="#324960" font-weight="400">assigning a fit score.</text>
+<text x="419" y="713" font-size="17" fill="#92400e" font-weight="700">Sales operations</text>
+<path d="M909 467l8 8 8 -8" fill="none" stroke="#8ca1b6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="754" y="482" width="326" height="257" rx="14" fill="white"/>
+<rect x="774" y="501" width="286" height="34" rx="8" fill="#dcfce7"/>
+<text x="787" y="524" font-size="15" fill="#166534" font-weight="700">VERIFIED COMPANY</text>
+<text x="776" y="575" font-size="25" fill="#102b42" font-weight="700">Prepare the call</text>
+<text x="776" y="610" font-size="19" fill="#324960" font-weight="400">Score the account and send</text>
+<text x="776" y="637" font-size="19" fill="#324960" font-weight="400">the rep a briefing with gaps</text>
+<text x="776" y="664" font-size="19" fill="#324960" font-weight="400">and discovery questions.</text>
+<text x="776" y="713" font-size="17" fill="#166534" font-weight="700">Sales rep</text>
+<text x="40" y="785" font-size="18" fill="#324960" font-weight="400">Failed sender checks stop the process. Invalid booking details go to review before CRM entry.</text>
+</g></svg>
